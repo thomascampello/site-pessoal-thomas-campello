@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { LoginPreviewForm } from '@/components/LoginPreviewForm';
+import { AuthForm } from '@/components/AuthForm';
+import { getCurrentUser } from '@/lib/auth';
 import { getDictionary, isValidLocale } from '@/lib/i18n';
 
 export async function generateMetadata({
@@ -20,7 +22,7 @@ export default async function LoginPage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
+  const [dict, user] = await Promise.all([getDictionary(locale), getCurrentUser()]);
 
   return (
     <section className="page">
@@ -28,9 +30,29 @@ export default async function LoginPage({
       <h1>
         {dict.login.titleStart} <em>{dict.login.titleEm}</em>
       </h1>
-      <p className="intro">{dict.login.intro}</p>
 
-      <LoginPreviewForm dict={dict} />
+      {user ? (
+        <div className="roles-box" style={{ marginTop: 12 }}>
+          <h2>
+            {dict.sidebar.profileLabel} {user.name} ({user.role})
+          </h2>
+          <p>{user.email}</p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            {user.role === 'admin' && (
+              <Link href={`/${locale}/admin`} className="btn-primary-link">
+                {dict.sidebar.adminPanel} →
+              </Link>
+            )}
+            {(user.role === 'student' || user.role === 'admin') && (
+              <Link href={`/${locale}/materiais`} className="btn-outline">
+                {dict.sidebar.materials} →
+              </Link>
+            )}
+          </div>
+        </div>
+      ) : (
+        <AuthForm locale={locale} dict={dict} />
+      )}
 
       <div className="roles-box">
         <h2>{dict.login.rolesTitle}</h2>

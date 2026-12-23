@@ -5,6 +5,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'ieee-latam-2025',
     citeKey: 'campello2025atp',
     type: 'journal',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2025,
     title: 'Obtaining Frequency Responses of User-Defined Models in the ATP',
     authors: [
@@ -35,6 +37,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'epsr-2024',
     citeKey: 'kida2024parallel',
     type: 'journal',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2024,
     title: 'Enhancing computation performance of rational approximation for frequency-dependent network equivalents with parallelism and complex vector fitting',
     authors: [
@@ -68,6 +72,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'ijepes-2023',
     citeKey: 'campello2023review',
     type: 'journal',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2023,
     title: 'Reviewing the large electrical network equivalent methods under development for electromagnetic transient studies in the Brazilian Interconnected power system',
     authors: [
@@ -100,6 +106,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'epsr-2022',
     citeKey: 'taranto2022hvdc',
     type: 'journal',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2022,
     title: 'Power flow control for an embedded HVDC link to integrate renewable energy in Brazil',
     authors: [
@@ -132,6 +140,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'jcaes-2021',
     citeKey: 'campello2021threephase',
     type: 'journal',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2021,
     title: 'Three-Phase Frequency-Dependent Network Equivalents in the ATP for Lumped Parameter Systems Using Descriptor Formulation, Rational Models, and Symmetrical Component Data',
     authors: [
@@ -161,6 +171,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'ijepes-2020',
     citeKey: 'campello2020vf',
     type: 'journal',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2020,
     title: 'Enhancements in vector fitting implementation by using stopping criterion, frequency partitioning and model order reduction',
     authors: [
@@ -190,6 +202,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'epsr-2020',
     citeKey: 'campello2020multiport',
     type: 'journal',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2020,
     title: 'Representation of multiport rational models in an electromagnetic transients program: Networks with lumped and distributed parameters',
     authors: [
@@ -218,6 +232,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'ieee-latam-2019',
     citeKey: 'varricchio2019compat',
     type: 'journal',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2019,
     title: 'Compatibility among Electrical Network Component Models of Computational Power System Analysis Programs',
     authors: [
@@ -246,6 +262,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'cba-2026',
     citeKey: 'masseran2026gfm',
     type: 'conference',
+    scope: 'national',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2026,
     title: 'Análise de Modos Pseudo Eletromecânicos em Sistemas de Potência Causados pela Integração de Inverter Based Resources do Tipo GFM',
     authors: [
@@ -272,6 +290,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'wiw-2024',
     citeKey: 'taranto2024offshore',
     type: 'conference',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2024,
     title: 'Impact of offshore wind farms to the Brazilian interconnected power system',
     authors: [
@@ -301,6 +321,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'eriac-2023',
     citeKey: 'silva2023eriac',
     type: 'conference',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2023,
     title: 'Cálculo de Equivalentes de Rede Dependentes da Frequência para PSCAD/EMTDC utilizando o Programa HarmZs',
     authors: [
@@ -329,6 +351,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'sbse-2020',
     citeKey: 'campello2020sbse',
     type: 'conference',
+    scope: 'national',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2020,
     title: 'Equivalentes Trifásicos Utilizando Modelos Racionais e Dados de Componentes Simétricas no ATP – Resultados de Redes com Parâmetros Concentrados',
     authors: [
@@ -355,6 +379,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'sbse-2018',
     citeKey: 'campello2018sbse',
     type: 'conference',
+    scope: 'national',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2018,
     title: 'Representation of multiport rational models in the ATP — Lumped network results',
     authors: [
@@ -381,6 +407,8 @@ export const PUBLICATIONS: Publication[] = [
     id: 'cired-2017',
     citeKey: 'maciel2017cired',
     type: 'conference',
+    scope: 'international',
+    researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
     year: 2017,
     title: 'DG impact evaluation on LV distribution grids using AMI data: a Brazilian case study',
     authors: [

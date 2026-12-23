@@ -2,11 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AiTranslationBanner } from '@/components/AiTranslationBanner';
 import { SiteShell } from '@/components/SiteShell';
-import { LOCALES, getDictionary, isValidLocale } from '@/lib/i18n';
+import { getCurrentUser } from '@/lib/auth';
+import { getDictionary, isValidLocale } from '@/lib/i18n';
 
-export function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,
@@ -39,12 +38,13 @@ export default async function LocaleLayout({
   if (!isValidLocale(locale)) {
     notFound();
   }
-  const dict = getDictionary(locale);
+  const [dict, user] = await Promise.all([getDictionary(locale), getCurrentUser()]);
 
   return (
     <SiteShell
       locale={locale}
       dict={dict}
+      user={user}
       banner={<AiTranslationBanner locale={locale} dict={dict} />}
     >
       {children}

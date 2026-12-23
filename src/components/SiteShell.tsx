@@ -10,13 +10,12 @@ import type { AuthUser, Locale } from '@/lib/types';
 interface SiteShellProps {
   locale: Locale;
   dict: Dictionary;
+  user: AuthUser | null;
   banner: React.ReactNode;
   children: React.ReactNode;
 }
 
-const STAGE1_USER: AuthUser | null = null;
-
-export function SiteShell({ locale, dict, banner, children }: SiteShellProps) {
+export function SiteShell({ locale, dict, user, banner, children }: SiteShellProps) {
   const [desktopOpen, setDesktopOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -69,15 +68,14 @@ export function SiteShell({ locale, dict, banner, children }: SiteShellProps) {
         aria-expanded={isOpen}
         aria-controls="sidebar"
       >
-        {isOpen ? <X size={24} strokeWidth={2.2} aria-hidden="true" /> : <Menu size={24} strokeWidth={2.2} aria-hidden="true" />}
+        {isOpen ? (
+          <X size={24} strokeWidth={2.2} aria-hidden="true" />
+        ) : (
+          <Menu size={24} strokeWidth={2.2} aria-hidden="true" />
+        )}
       </button>
 
-      <Sidebar
-        locale={locale}
-        dict={dict}
-        user={STAGE1_USER}
-        onNavigate={handleNavigate}
-      />
+      <Sidebar locale={locale} dict={dict} user={user} onNavigate={handleNavigate} />
 
       <button
         type="button"

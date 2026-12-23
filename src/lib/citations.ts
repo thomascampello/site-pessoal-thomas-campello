@@ -23,6 +23,13 @@ function formatAbntAuthors(authors: AuthorName[]): string {
   return authors.map((a) => `${a.last.toUpperCase()}, ${toInitials(a.first)}`).join('; ');
 }
 
+function formatApaAuthors(authors: AuthorName[]): string {
+  const formatted = authors.map((a) => `${a.last}, ${toInitials(a.first)}`);
+  if (formatted.length === 1) return formatted[0];
+  if (formatted.length === 2) return `${formatted[0]}, & ${formatted[1]}`;
+  return `${formatted.slice(0, -1).join(', ')}, & ${formatted[formatted.length - 1]}`;
+}
+
 export function formatBibTeX(pub: Publication): string {
   const entryType = pub.type === 'journal' ? 'article' : 'inproceedings';
   const venueField = pub.type === 'journal' ? 'journal' : 'booktitle';
@@ -63,4 +70,16 @@ export function formatABNT(pub: Publication): string {
   details.push(`${pub.year}.`);
   const tail = pub.doi ? ` DOI: ${pub.doi}.` : ` Disponível em: ${pub.url}.`;
   return `${authPart} ${pub.title}. ${details.join(', ')}${tail}`;
+}
+
+export function formatAPA(pub: Publication): string {
+  const auth = formatApaAuthors(pub.authors);
+  const volIssue = pub.volume
+    ? pub.issue
+      ? `${pub.volume}(${pub.issue})`
+      : pub.volume
+    : '';
+  const venueDetails = [pub.venue, volIssue, pub.pages].filter(Boolean).join(', ');
+  const tail = pub.doi ? ` https://doi.org/${pub.doi}` : ` ${pub.url}`;
+  return `${auth} (${pub.year}). ${pub.title}. ${venueDetails}.${tail}`;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PublicationsExplorer } from '@/components/PublicationsExplorer';
+import { PublicationsDashboard } from '@/components/PublicationsDashboard';
 import { getProfileData, getPublications } from '@/lib/data-repository';
 import { getDictionary, isValidLocale } from '@/lib/i18n';
 
@@ -12,14 +12,14 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
   return {
-    title: getDictionary(locale).sidebar.allPublications,
+    title: getDictionary(locale).sidebar.publications,
     other: {
       citation_author: 'Thomas Moreira Campello',
     },
   };
 }
 
-export default async function PublicacoesPage({
+export default async function PublicacoesDashboardPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -31,28 +31,17 @@ export default async function PublicacoesPage({
 
   return (
     <section className="page">
-      <div className="eyebrow">{dict.publications.eyebrowAll}</div>
+      <div className="eyebrow">{dict.publications.dashboardEyebrow}</div>
       <h1>
-        {dict.publications.titleAllStart} <em>{dict.publications.titleAllEm}</em>
+        {dict.publications.dashboardTitleStart} <em>{dict.publications.dashboardTitleEm}</em>
       </h1>
 
-      <PublicationsExplorer
+      <PublicationsDashboard
         publications={publications}
+        metrics={profile.productivityMetrics}
         locale={locale}
         dict={dict}
-        initialType="all"
       />
-
-      <h2 className="section-heading">{dict.publications.profilesTitle}</h2>
-      <div className="cards">
-        {profile.academicProfiles
-          .filter((item) => ['lattes', 'scholar', 'orcid', 'researchgate', 'scopus'].includes(item.id))
-          .map((item) => (
-            <a key={item.id} href={item.url} target="_blank" rel="noreferrer">
-              {item.label} <span>↗</span>
-            </a>
-          ))}
-      </div>
     </section>
   );
 }

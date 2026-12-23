@@ -16,6 +16,8 @@ export type ResearchTag = 'emt' | 'fdne' | 'scicomp' | 'pq' | 'hvdc';
 
 export type PublicationType = 'journal' | 'conference';
 
+export type PublicationScope = 'national' | 'international';
+
 export interface AuthorName {
   first: string;
   last: string;
@@ -25,6 +27,7 @@ export interface Publication {
   id: string;
   citeKey: string;
   type: PublicationType;
+  scope?: PublicationScope;
   year: number;
   title: string;
   authors: AuthorName[];
@@ -36,10 +39,33 @@ export interface Publication {
   doi?: string;
   url: string;
   openAccessUrl?: string;
+  researchGateUrl?: string;
   codeUrl?: string;
+  previewImageUrl?: string;
+  privatePdfPath?: string;
   hasPrivatePdf?: boolean;
   tags: ResearchTag[];
   summary: LocalizedText;
+}
+
+export interface ProductivityMetrics {
+  scholarCitations: number;
+  scholarSince2021: number;
+  hIndex: number;
+  i10Index: number;
+  openAlexWorks: number;
+  openAlexCitations: number;
+  updatedLabel: string;
+}
+
+export interface SiteSettingsPayload {
+  email: string;
+  currentCourseCode: string;
+  roleLine: LocalizedText;
+  homeBio: LocalizedText[];
+  profileIntro: LocalizedText;
+  profileBody: LocalizedText;
+  productivityMetrics: ProductivityMetrics;
 }
 
 export interface GitHubRepoItem {
@@ -71,6 +97,8 @@ export interface InitiativeProject {
   url?: string;
 }
 
+export type CareerSection = 'education' | 'experience' | 'leadership' | 'award';
+
 export interface CareerEntry {
   id: string;
   period: string;
@@ -80,6 +108,7 @@ export interface CareerEntry {
   description: LocalizedText;
   details?: LocalizedText[];
   url?: string;
+  sortOrder?: number;
 }
 
 export interface AwardEntry {
@@ -89,6 +118,16 @@ export interface AwardEntry {
   organization: LocalizedText;
   description: LocalizedText;
   url?: string;
+  sortOrder?: number;
+}
+
+export interface TimelineMilestone {
+  id: string;
+  year: string;
+  category: 'education' | 'career' | 'award' | 'leadership';
+  title: LocalizedText;
+  subtitle: LocalizedText;
+  href?: string;
 }
 
 export interface ResearchLine {
@@ -98,15 +137,21 @@ export interface ResearchLine {
   description: LocalizedText;
 }
 
-export interface MenuItemConfig {
+export interface CourseRecord {
   id: string;
-  labelKey: string;
-  href: string;
-  allowedRoles?: UserRole[];
-  children?: {
-    id: string;
-    labelKey: string;
-    href: string;
-    external?: boolean;
-  }[];
+  code: string;
+  term: string;
+  title: string;
+  join_code: string;
+  active: boolean;
+  expires_at: string | null;
+  created_at: string;
+}
+
+export interface ProfileRecord {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  role: UserRole;
+  created_at: string;
 }

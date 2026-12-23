@@ -27,7 +27,10 @@ export default async function CongressosPage({
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
   const dict = getDictionary(locale);
-  const [publications, profile] = await Promise.all([getPublications(), getProfileData()]);
+  const [publications, profile] = await Promise.all([
+    getPublications('conference'),
+    getProfileData(),
+  ]);
 
   return (
     <section className="page">
@@ -41,6 +44,7 @@ export default async function CongressosPage({
         locale={locale}
         dict={dict}
         initialType="conference"
+        showTypeButtons={false}
       />
 
       <h2 className="section-heading">{dict.publications.profilesTitle}</h2>

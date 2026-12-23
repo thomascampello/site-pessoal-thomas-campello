@@ -1,4 +1,4 @@
-import type { LocalizedText } from '@/lib/types';
+import type { LocalizedText, ProductivityMetrics } from '@/lib/types';
 
 export interface ProfileLink {
   id: string;
@@ -13,6 +13,16 @@ export const PROFILE = {
   photoUrl: '/images/thomas-moreira-campello-lattes.png',
   email: 'thomas.campello@coppe.ufrj.br',
   currentCourseCode: 'COE766',
+  researchGateUrl: 'https://www.researchgate.net/profile/Thomas-Campello-3',
+  productivityMetrics: {
+    scholarCitations: 89,
+    scholarSince2021: 70,
+    hIndex: 6,
+    i10Index: 6,
+    openAlexWorks: 13,
+    openAlexCitations: 73,
+    updatedLabel: 'dez/2026',
+  } satisfies ProductivityMetrics,
   roleLine: {
     pt: 'Professor · Sistemas de Energia Elétrica · COPPE/UFRJ',
     en: 'Professor · Power Systems · COPPE/UFRJ',

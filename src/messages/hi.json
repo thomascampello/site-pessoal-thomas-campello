@@ -7,6 +7,7 @@
     "closeMenu": "मेनू बंद करें"
   },
   "sidebar": {
+    "profileLabel": "प्रोफ़ाइल:",
     "brandName": "Thomas Campello",
     "brandSub": "COPPE/UFRJ",
     "visitor": "आगंतुक",

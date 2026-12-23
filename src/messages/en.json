@@ -7,6 +7,7 @@
     "closeMenu": "Close menu"
   },
   "sidebar": {
+    "profileLabel": "Profile:",
     "brandName": "Thomas Campello",
     "brandSub": "COPPE/UFRJ",
     "visitor": "Visitor",

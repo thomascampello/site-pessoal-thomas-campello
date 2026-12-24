@@ -136,8 +136,9 @@ body {
 }
 
 .role-pill {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
+  max-width: 100%;
+  min-width: 0;
   padding: 4px 11px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.09);
@@ -145,6 +146,9 @@ body {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .role-pill.role-admin {
@@ -184,6 +188,8 @@ body {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
   gap: 4px;
   font-family: inherit;
 }

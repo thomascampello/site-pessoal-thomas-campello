@@ -237,6 +237,11 @@
     "signUpSuccess": "Compte créé avec succès !",
     "codeApplied": "Code validé : profil promu Étudiant.",
     "codeFailed": "Compte créé, mais le code n’a pas pu être validé :",
-    "genericError": "Impossible de terminer la requête. Vérifiez vos infos et schema.sql."
+    "genericError": "Impossible de terminer la requête. Vérifiez vos infos et schema.sql.",
+    "emailConfirmed": "E-mail confirmé avec succès ! Votre compte est désormais actif.",
+    "emailConfirmedSignIn": "E-mail confirmé ! Connectez-vous ci-dessous avec votre e-mail et mot de passe.",
+    "linkInvalid": "Le lien de confirmation a expiré ou a déjà été utilisé. Essayez de vous connecter ou de renvoyer l’e-mail.",
+    "resendBtn": "Renvoyer l’e-mail de confirmation",
+    "resendSent": "Nouvel e-mail de confirmation envoyé ! Vérifiez votre boîte de réception et vos spams."
   }
 }

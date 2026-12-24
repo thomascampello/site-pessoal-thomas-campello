@@ -17,10 +17,12 @@ export async function generateMetadata({
 
 export default async function LoginPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ auth_status?: string }>;
 }) {
-  const { locale } = await params;
+  const [{ locale }, { auth_status: authStatus }] = await Promise.all([params, searchParams]);
   if (!isValidLocale(locale)) notFound();
   const [dict, user] = await Promise.all([getDictionary(locale), getCurrentUser()]);
 
@@ -33,6 +35,11 @@ export default async function LoginPage({
 
       {user ? (
         <div className="roles-box" style={{ marginTop: 12 }}>
+          {authStatus === 'confirmed' && (
+            <p className="login-message login-ok" aria-live="polite" style={{ marginBottom: 10 }}>
+              {dict.authExtra.emailConfirmed}
+            </p>
+          )}
           <h2>
             {dict.sidebar.profileLabel} {user.name} ({user.role})
           </h2>
@@ -51,7 +58,7 @@ export default async function LoginPage({
           </div>
         </div>
       ) : (
-        <AuthForm locale={locale} dict={dict} />
+        <AuthForm locale={locale} dict={dict} initialStatus={authStatus} />
       )}
 
       <div className="roles-box">

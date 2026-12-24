@@ -237,6 +237,11 @@
     "signUpSuccess": "Account created successfully!",
     "codeApplied": "Class code validated: role upgraded to Student.",
     "codeFailed": "Account created, but class code could not be validated:",
-    "genericError": "Could not complete the request. Check your details and verify schema.sql ran in Supabase."
+    "genericError": "Could not complete the request. Check your details and verify schema.sql ran in Supabase.",
+    "emailConfirmed": "Email confirmed successfully! Your account is now active.",
+    "emailConfirmedSignIn": "Email confirmed! Sign in below with your email and password.",
+    "linkInvalid": "The confirmation link expired or was already used. Try signing in or resending the confirmation email.",
+    "resendBtn": "Resend confirmation email",
+    "resendSent": "New confirmation email sent! Check your inbox and spam folder."
   }
 }

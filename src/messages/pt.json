@@ -237,6 +237,11 @@
     "signUpSuccess": "Conta criada com sucesso!",
     "codeApplied": "Código da turma validado: perfil atualizado para Aluno.",
     "codeFailed": "Conta criada, mas o código da turma não pôde ser validado:",
-    "genericError": "Não foi possível concluir a solicitação. Verifique seus dados e se o schema.sql já foi executado no Supabase."
+    "genericError": "Não foi possível concluir a solicitação. Verifique seus dados e se o schema.sql já foi executado no Supabase.",
+    "emailConfirmed": "E-mail confirmado com sucesso! Sua conta já está ativa.",
+    "emailConfirmedSignIn": "E-mail confirmado! Faça login abaixo com seu e-mail e senha.",
+    "linkInvalid": "O link de confirmação expirou ou já foi usado. Tente entrar ou reenviar a confirmação.",
+    "resendBtn": "Reenviar e-mail de confirmação",
+    "resendSent": "Novo e-mail de confirmação enviado! Verifique sua caixa de entrada e spam."
   }
 }

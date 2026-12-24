@@ -237,6 +237,11 @@
     "signUpSuccess": "¡Cuenta creada con éxito!",
     "codeApplied": "Código validado: perfil actualizado a Estudiante.",
     "codeFailed": "Cuenta creada, pero el código no se pudo validar:",
-    "genericError": "No se pudo completar la solicitud. Revisa tus datos y schema.sql."
+    "genericError": "No se pudo completar la solicitud. Revisa tus datos y schema.sql.",
+    "emailConfirmed": "¡Correo confirmado con éxito! Tu cuenta ya está activa.",
+    "emailConfirmedSignIn": "¡Correo confirmado! Inicia sesión abajo con tu correo y contraseña.",
+    "linkInvalid": "El enlace de confirmación caducó o ya se usó. Intenta entrar o reenviar el correo.",
+    "resendBtn": "Reenviar correo de confirmación",
+    "resendSent": "¡Nuevo correo de confirmación enviado! Revisa tu bandeja de entrada y spam."
   }
 }

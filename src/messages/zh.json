@@ -237,6 +237,11 @@
     "signUpSuccess": "账户创建成功！",
     "codeApplied": "课程代码验证成功，已升级为学生角色。",
     "codeFailed": "账户已创建，但课程代码验证失败：",
-    "genericError": "无法完成请求，请检查输入信息及 schema.sql 是否已执行。"
+    "genericError": "无法完成请求，请检查输入信息及 schema.sql 是否已执行。",
+    "emailConfirmed": "邮箱验证成功！您的账户现已激活。",
+    "emailConfirmedSignIn": "邮箱已验证！请在下方使用您的邮箱和密码登录。",
+    "linkInvalid": "验证链接已过期或已使用。请尝试登录或重新发送验证邮件。",
+    "resendBtn": "重新发送验证邮件",
+    "resendSent": "新的验证邮件已发送！请检查您的收件箱和垃圾邮件夹。"
   }
 }

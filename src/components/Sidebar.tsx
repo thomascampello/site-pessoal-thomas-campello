@@ -106,8 +106,11 @@ export function Sidebar({ locale, dict, user, onNavigate }: SidebarProps) {
       <div className="sidebar-header">
         <span className="sidebar-profile-label">{dict.sidebar.profileLabel}</span>
         <div className="sidebar-status">
-          <span className={`role-pill role-${currentRole}`}>
-            {roleLabelMap[currentRole]}
+          <span
+            className={`role-pill role-${currentRole}`}
+            title={user ? user.name : roleLabelMap[currentRole]}
+          >
+            {user ? user.name : roleLabelMap[currentRole]}
           </span>
           {user ? (
             <button
@@ -129,7 +132,7 @@ export function Sidebar({ locale, dict, user, onNavigate }: SidebarProps) {
             </Link>
           )}
         </div>
-        {user && <span className="sidebar-user-name">{user.name}</span>}
+        {user && <span className="sidebar-user-name">{roleLabelMap[currentRole]}</span>}
       </div>
 
       <nav className="sidebar-nav" aria-label={dict.sidebar.home}>

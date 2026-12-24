@@ -9,23 +9,92 @@ import type { Locale } from '@/lib/types';
 interface AuthFormProps {
   locale: Locale;
   dict: Dictionary;
+  initialStatus?: string;
 }
 
-export function AuthForm({ locale, dict }: AuthFormProps) {
+function getInitialFeedback(status: string | undefined, dict: Dictionary) {
+  if (status === 'confirmed_sign_in') {
+    return {
+      message: dict.authExtra.emailConfirmedSignIn,
+      isError: false,
+      canResend: false,
+    };
+  }
+  if (status === 'link_invalid') {
+    return {
+      message: dict.authExtra.linkInvalid,
+      isError: true,
+      canResend: true,
+    };
+  }
+  if (status === 'config_error') {
+    return {
+      message: dict.authExtra.notConfigured,
+      isError: true,
+      canResend: false,
+    };
+  }
+  return { message: '', isError: false, canResend: false };
+}
+
+export function AuthForm({ locale, dict, initialStatus }: AuthFormProps) {
   const router = useRouter();
+  const initialFeedback = getInitialFeedback(initialStatus, dict);
   const [tab, setTab] = useState<'signin' | 'signup'>('signin');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [classCode, setClassCode] = useState('');
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [isError, setIsError] = useState(false);
+  const [message, setMessage] = useState(initialFeedback.message);
+  const [isError, setIsError] = useState(initialFeedback.isError);
+  const [canResend, setCanResend] = useState(initialFeedback.canResend);
+
+  function getEmailRedirectUrl() {
+    return `${window.location.origin}/auth/callback?next=${encodeURIComponent(`/${locale}/login`)}`;
+  }
+
+  async function handleResendConfirmation() {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) return;
+    setMessage('');
+    setIsError(false);
+
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) {
+      setIsError(true);
+      setMessage(dict.authExtra.notConfigured);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: trimmedEmail,
+        options: {
+          emailRedirectTo: getEmailRedirectUrl(),
+        },
+      });
+      if (error) {
+        setIsError(true);
+        setMessage(error.message);
+        return;
+      }
+      setMessage(dict.authExtra.resendSent);
+    } catch {
+      setIsError(true);
+      setMessage(dict.authExtra.genericError);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage('');
     setIsError(false);
+    setCanResend(false);
 
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
@@ -41,6 +110,9 @@ export function AuthForm({ locale, dict }: AuthFormProps) {
         if (error) {
           setIsError(true);
           setMessage(error.message);
+          if (/email not confirmed/i.test(error.message)) {
+            setCanResend(true);
+          }
           return;
         }
         router.push(`/${locale}`);
@@ -50,6 +122,7 @@ export function AuthForm({ locale, dict }: AuthFormProps) {
           email,
           password,
           options: {
+            emailRedirectTo: getEmailRedirectUrl(),
             data: { full_name: fullName.trim() },
           },
         });
@@ -60,6 +133,7 @@ export function AuthForm({ locale, dict }: AuthFormProps) {
         }
         if (!data.session) {
           setMessage(dict.authExtra.confirmEmailNotice);
+          setCanResend(true);
           return;
         }
         if (classCode.trim()) {
@@ -100,6 +174,7 @@ export function AuthForm({ locale, dict }: AuthFormProps) {
             setTab('signin');
             setMessage('');
             setIsError(false);
+            setCanResend(false);
           }}
         >
           {dict.authExtra.tabSignIn}
@@ -113,6 +188,7 @@ export function AuthForm({ locale, dict }: AuthFormProps) {
             setTab('signup');
             setMessage('');
             setIsError(false);
+            setCanResend(false);
           }}
         >
           {dict.authExtra.tabSignUp}
@@ -180,6 +256,18 @@ export function AuthForm({ locale, dict }: AuthFormProps) {
           <p className={`login-message ${isError ? 'login-status' : 'login-ok'}`} aria-live="polite">
             {message}
           </p>
+        )}
+
+        {canResend && (
+          <button
+            type="button"
+            className="btn-outline"
+            style={{ justifySelf: 'start' }}
+            disabled={loading || !email.trim()}
+            onClick={handleResendConfirmation}
+          >
+            {dict.authExtra.resendBtn}
+          </button>
         )}
       </form>
     </div>

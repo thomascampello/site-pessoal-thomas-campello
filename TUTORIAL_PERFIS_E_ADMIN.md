@@ -17,6 +17,17 @@ Este guia mostra passo a passo como ativar o login real, promover a sua conta pe
 
 > **Dica de teste:** enquanto você estiver configurando, em **Authentication -> Providers -> Email** no Supabase, confira se o login por e-mail/senha está ativo. Se quiser entrar sem precisar confirmar o e-mail imediatamente, pode desativar temporariamente *Confirm email* (e reativar depois para alunos).
 
+### Configurar as URLs de redirecionamento de e-mail (obrigatório para confirmação funcionar)
+5. No menu esquerdo do Supabase, vá em **Authentication -> URL Configuration**.
+6. Em **Site URL**, informe:
+   ```text
+   https://site-pessoal-thomas-campello.vercel.app
+   ```
+7. Em **Redirect URLs**, adicione:
+   - `https://site-pessoal-thomas-campello.vercel.app/**`
+   - *(opcional, para testes locais)* `http://localhost:3000/**`
+8. Clique em **Save**.
+
 ---
 
 ## Passo 2: Criar a sua conta pessoal e dar acesso total (`admin`)

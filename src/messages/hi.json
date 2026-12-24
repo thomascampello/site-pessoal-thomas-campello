@@ -144,7 +144,9 @@
     "browseJournalsDesc": "केवल जर्नल लेख।",
     "browseConferencesDesc": "राष्ट्रीय और अंतरराष्ट्रीय सम्मेलन।",
     "closeModal": "बंद करें",
-    "noPeriodResults": "चयनित अवधि में कोई प्रकाशन नहीं।"
+    "noPeriodResults": "चयनित अवधि में कोई प्रकाशन नहीं।",
+    "typeChapter": "अध्याय",
+    "chapters": "पुस्तक अध्याय"
   },
   "research": {
     "eyebrow": "शोध",

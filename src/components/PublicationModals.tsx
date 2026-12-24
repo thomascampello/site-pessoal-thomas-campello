@@ -70,6 +70,14 @@ export function PublicationPreviewModal({ pub, locale, dict, onClose }: PreviewM
                 draggable={false}
               />
             </div>
+          ) : pub.previewPdfUrl ? (
+            <div className="preview-pdf-frame">
+              <iframe
+                src={`${pub.previewPdfUrl}#toolbar=0&navpanes=0&scrollbar=0`}
+                title={`${dict.publications.previewModalTitle}: ${pub.title}`}
+                style={{ width: '100%', height: '65vh', border: 0, display: 'block' }}
+              />
+            </div>
           ) : (
             <div className="preview-paper-sheet">
               <div className="paper-sheet-top">

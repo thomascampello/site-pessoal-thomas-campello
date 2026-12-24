@@ -64,11 +64,19 @@ export function PublicationsDashboard({
     const intlConf = filtered.filter(
       (p) => p.type === 'conference' && p.scope === 'international'
     ).length;
-    return { total: filtered.length, journals, natConf, intlConf };
+    const chapters = filtered.filter((p) => p.type === 'chapter').length;
+    return { total: filtered.length, journals, natConf, intlConf, chapters };
   }, [filtered]);
 
   const chartYears = useMemo(() => {
-    const rows: { year: number; journal: number; national: number; international: number; total: number }[] = [];
+    const rows: {
+      year: number;
+      journal: number;
+      national: number;
+      international: number;
+      chapter: number;
+      total: number;
+    }[] = [];
     for (let y = range.start; y <= range.end; y++) {
       const slice = filtered.filter((p) => p.year === y);
       const journal = slice.filter((p) => p.type === 'journal').length;
@@ -76,7 +84,15 @@ export function PublicationsDashboard({
       const international = slice.filter(
         (p) => p.type === 'conference' && p.scope === 'international'
       ).length;
-      rows.push({ year: y, journal, national, international, total: journal + national + international });
+      const chapter = slice.filter((p) => p.type === 'chapter').length;
+      rows.push({
+        year: y,
+        journal,
+        national,
+        international,
+        chapter,
+        total: journal + national + international + chapter,
+      });
     }
     return rows;
   }, [filtered, range]);
@@ -168,6 +184,13 @@ export function PublicationsDashboard({
           <strong className="kpi-value kpi-intl">{stats.intlConf}</strong>
           <small className="kpi-sub">{dict.publications.scopeInternational}</small>
         </div>
+        {stats.chapters > 0 && (
+          <div className="kpi-card">
+            <span className="kpi-label">{dict.publications.chapters}</span>
+            <strong className="kpi-value kpi-chapter">{stats.chapters}</strong>
+            <small className="kpi-sub">{dict.publications.typeChapter}</small>
+          </div>
+        )}
       </div>
 
       {/* Productivity indices cross-checked from multiple scholarly APIs */}
@@ -293,6 +316,11 @@ export function PublicationsDashboard({
             <span>
               <i className="legend-dot dot-nat" /> {dict.publications.kpiNationalConf}
             </span>
+            {stats.chapters > 0 && (
+              <span>
+                <i className="legend-dot dot-chapter" /> {dict.publications.chapters}
+              </span>
+            )}
           </div>
         </div>
 
@@ -305,6 +333,13 @@ export function PublicationsDashboard({
                   className="bar-stack"
                   style={{ height: `${(row.total / maxBar) * 100}%` }}
                 >
+                  {row.chapter > 0 && (
+                    <div
+                      className="bar-seg seg-chapter"
+                      style={{ flexGrow: row.chapter }}
+                      title={`${row.year} · ${dict.publications.chapters}: ${row.chapter}`}
+                    />
+                  )}
                   {row.national > 0 && (
                     <div
                       className="bar-seg seg-nat"
@@ -368,7 +403,9 @@ export function PublicationsDashboard({
                   <span className="pub-type-badge">
                     {pub.type === 'journal'
                       ? dict.publications.typeJournal
-                      : dict.publications.typeConference}
+                      : pub.type === 'chapter'
+                        ? dict.publications.typeChapter
+                        : dict.publications.typeConference}
                   </span>
                   {pub.type === 'conference' && pub.scope && (
                     <span className={`pub-scope-badge scope-${pub.scope}`}>

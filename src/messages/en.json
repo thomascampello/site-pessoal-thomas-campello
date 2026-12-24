@@ -144,7 +144,9 @@
     "browseJournalsDesc": "Peer-reviewed journal articles only.",
     "browseConferencesDesc": "National and international conferences.",
     "closeModal": "Close",
-    "noPeriodResults": "No publications in the selected period."
+    "noPeriodResults": "No publications in the selected period.",
+    "typeChapter": "CHAPTER",
+    "chapters": "Book chapters"
   },
   "research": {
     "eyebrow": "RESEARCH",

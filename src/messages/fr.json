@@ -144,7 +144,9 @@
     "browseJournalsDesc": "Articles de revues uniquement.",
     "browseConferencesDesc": "Conférences nationales et internationales.",
     "closeModal": "Fermer",
-    "noPeriodResults": "Aucune publication sur la période choisie."
+    "noPeriodResults": "Aucune publication sur la période choisie.",
+    "typeChapter": "CHAPITRE",
+    "chapters": "Chapitres d’ouvrage"
   },
   "research": {
     "eyebrow": "RECHERCHE",

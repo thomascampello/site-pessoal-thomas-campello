@@ -36,6 +36,11 @@ export function PublicationsExplorer({
   const [previewPub, setPreviewPub] = useState<Publication | null>(null);
   const [citePub, setCitePub] = useState<Publication | null>(null);
 
+  const hasChapters = useMemo(
+    () => publications.some((p) => p.type === 'chapter'),
+    [publications]
+  );
+
   const tagLabels = dict.tags as Record<string, string>;
   const availableTags = useMemo(() => {
     const set = new Set<string>(DEFAULT_TAGS);
@@ -115,6 +120,15 @@ export function PublicationsExplorer({
               >
                 {dict.publications.conferences}
               </button>
+              {hasChapters && (
+                <button
+                  type="button"
+                  className={`filter-pill ${selectedType === 'chapter' ? 'active' : ''}`}
+                  onClick={() => setSelectedType('chapter')}
+                >
+                  {dict.publications.chapters}
+                </button>
+              )}
             </>
           )}
 
@@ -171,7 +185,9 @@ export function PublicationsExplorer({
                   <span className="pub-type-badge">
                     {pub.type === 'journal'
                       ? dict.publications.typeJournal
-                      : dict.publications.typeConference}
+                      : pub.type === 'chapter'
+                        ? dict.publications.typeChapter
+                        : dict.publications.typeConference}
                   </span>
                   {pub.type === 'conference' && pub.scope && (
                     <span className={`pub-scope-badge scope-${pub.scope}`}>

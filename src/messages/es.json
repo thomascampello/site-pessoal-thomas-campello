@@ -144,7 +144,9 @@
     "browseJournalsDesc": "Solo artículos en revistas.",
     "browseConferencesDesc": "Congresos nacionales e internacionales.",
     "closeModal": "Cerrar",
-    "noPeriodResults": "No hay publicaciones en el periodo seleccionado."
+    "noPeriodResults": "No hay publicaciones en el periodo seleccionado.",
+    "typeChapter": "CAPÍTULO",
+    "chapters": "Capítulos de libro"
   },
   "research": {
     "eyebrow": "INVESTIGACIÓN",

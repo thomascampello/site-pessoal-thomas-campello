@@ -6,6 +6,7 @@ import { PUBLICATIONS } from '@/data/publications';
 export interface SeedState {
   publicationsSeeded: boolean;
   careerSeeded: boolean;
+  chapterSeeded?: boolean;
 }
 
 export function buildPublicationSeedRows() {
@@ -104,21 +105,43 @@ export async function getSeedState(supabase: SupabaseClient): Promise<SeedState>
   return {
     publicationsSeeded: Boolean(val.publicationsSeeded),
     careerSeeded: Boolean(val.careerSeeded),
+    chapterSeeded: Boolean(val.chapterSeeded),
   };
+}
+
+export async function upsertPublicationRowsSafely(supabase: SupabaseClient) {
+  const allRows = buildPublicationSeedRows();
+  const standardRows = allRows.filter((r) => r.type !== 'chapter');
+  const chapterRows = allRows.filter((r) => r.type === 'chapter');
+
+  const { error } = await supabase
+    .from('publications')
+    .upsert(standardRows, { onConflict: 'id', ignoreDuplicates: true });
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  let chapterSeeded = false;
+  if (chapterRows.length > 0) {
+    const { error: chErr } = await supabase
+      .from('publications')
+      .upsert(chapterRows, { onConflict: 'id', ignoreDuplicates: true });
+    if (!chErr) {
+      chapterSeeded = true;
+    } else if (chErr.code !== '23514') {
+      throw new Error(chErr.message);
+    }
+  }
+  return { count: standardRows.length + (chapterSeeded ? chapterRows.length : 0), chapterSeeded };
 }
 
 export async function ensurePublicationsSeeded(supabase: SupabaseClient) {
   const state = await getSeedState(supabase);
   if (state.publicationsSeeded) return;
 
-  const { error } = await supabase
-    .from('publications')
-    .upsert(buildPublicationSeedRows(), { onConflict: 'id', ignoreDuplicates: true });
-  if (error) {
-    throw new Error(error.message);
-  }
+  const { chapterSeeded } = await upsertPublicationRowsSafely(supabase);
 
-  const nextState: SeedState = { ...state, publicationsSeeded: true };
+  const nextState: SeedState = { ...state, publicationsSeeded: true, chapterSeeded };
   await supabase.from('site_settings').upsert({
     key: 'seed_state',
     value: nextState,

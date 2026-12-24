@@ -144,7 +144,9 @@
     "browseJournalsDesc": "Apenas artigos publicados em periódicos.",
     "browseConferencesDesc": "Congressos nacionais e internacionais.",
     "closeModal": "Fechar",
-    "noPeriodResults": "Nenhuma publicação no período selecionado."
+    "noPeriodResults": "Nenhuma publicação no período selecionado.",
+    "typeChapter": "CAPÍTULO",
+    "chapters": "Capítulos de livro"
   },
   "research": {
     "eyebrow": "PESQUISA",

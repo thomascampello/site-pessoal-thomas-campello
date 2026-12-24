@@ -5,7 +5,10 @@ import { PUBLIC_INITIATIVES } from '@/data/projects';
 import { RESEARCH_LINES } from '@/data/research';
 import { requireAdminApi } from '@/lib/auth';
 import { DEFAULT_SCHOLARLY_IDS, fetchLiveScholarlyMetrics } from '@/lib/scholarly-metrics';
-import { buildCareerSeedRows, buildPublicationSeedRows } from '@/lib/seed-helpers';
+import {
+  buildCareerSeedRows,
+  upsertPublicationRowsSafely,
+} from '@/lib/seed-helpers';
 
 export async function POST() {
   const gate = await requireAdminApi();
@@ -64,12 +67,17 @@ export async function POST() {
     }
   }
 
-  const pubRows = buildPublicationSeedRows();
-  const { error: pubErr } = await supabase
-    .from('publications')
-    .upsert(pubRows, { onConflict: 'id', ignoreDuplicates: true });
-  if (pubErr) {
-    return NextResponse.json({ error: pubErr.message }, { status: 500 });
+  let pubCount = 0;
+  let chapterSeeded = false;
+  try {
+    const result = await upsertPublicationRowsSafely(supabase);
+    pubCount = result.count;
+    chapterSeeded = result.chapterSeeded;
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to seed publications' },
+      { status: 500 }
+    );
   }
 
   const careerRows = buildCareerSeedRows();
@@ -87,7 +95,7 @@ export async function POST() {
 
   await supabase.from('site_settings').upsert({
     key: 'seed_state',
-    value: { publicationsSeeded: true, careerSeeded: true },
+    value: { publicationsSeeded: true, careerSeeded: true, chapterSeeded },
     updated_at: now,
   });
 
@@ -95,7 +103,7 @@ export async function POST() {
   return NextResponse.json({
     ok: true,
     imported: {
-      publications: pubRows.length,
+      publications: pubCount,
       careerItems: careerRows.length,
       researchLines: RESEARCH_LINES.length,
       initiatives: PUBLIC_INITIATIVES.length,

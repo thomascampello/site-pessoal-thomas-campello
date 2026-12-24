@@ -31,7 +31,12 @@ function formatApaAuthors(authors: AuthorName[]): string {
 }
 
 export function formatBibTeX(pub: Publication): string {
-  const entryType = pub.type === 'journal' ? 'article' : 'inproceedings';
+  const entryType =
+    pub.type === 'journal'
+      ? 'article'
+      : pub.type === 'chapter'
+        ? 'incollection'
+        : 'inproceedings';
   const venueField = pub.type === 'journal' ? 'journal' : 'booktitle';
   const lines = [
     `@${entryType}{${pub.citeKey},`,

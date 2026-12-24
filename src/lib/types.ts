@@ -14,7 +14,7 @@ export interface AuthUser {
 
 export type ResearchTag = string;
 
-export type PublicationType = 'journal' | 'conference';
+export type PublicationType = 'journal' | 'conference' | 'chapter';
 
 export type PublicationScope = 'national' | 'international';
 
@@ -42,6 +42,7 @@ export interface Publication {
   researchGateUrl?: string;
   codeUrl?: string;
   previewImageUrl?: string;
+  previewPdfUrl?: string;
   privatePdfPath?: string;
   hasPrivatePdf?: boolean;
   tags: ResearchTag[];

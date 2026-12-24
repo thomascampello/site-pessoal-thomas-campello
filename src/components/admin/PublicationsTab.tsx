@@ -15,7 +15,7 @@ function emptyForm(rgUrl: string) {
   return {
     id: '',
     cite_key: '',
-    type: 'journal' as 'journal' | 'conference',
+    type: 'journal' as 'journal' | 'conference' | 'chapter',
     scope: 'international' as 'national' | 'international',
     year: new Date().getFullYear(),
     title: '',
@@ -289,11 +289,15 @@ export function PublicationsTab({
             <select
               value={pubForm.type}
               onChange={(e) =>
-                setPubForm({ ...pubForm, type: e.target.value as 'journal' | 'conference' })
+                setPubForm({
+                  ...pubForm,
+                  type: e.target.value as 'journal' | 'conference' | 'chapter',
+                })
               }
             >
               <option value="journal">Periódico</option>
               <option value="conference">Congresso</option>
+              <option value="chapter">Capítulo de livro</option>
             </select>
           </label>
           <label>
@@ -483,8 +487,13 @@ export function PublicationsTab({
           <article key={p.id} className="admin-item-row">
             <div>
               <small>
-                {p.year} · {p.type === 'journal' ? 'Periódico' : 'Congresso'} ·{' '}
-                {p.scope === 'national' ? 'Nacional' : 'Internacional'} · <code>{p.id}</code>
+                {p.year} ·{' '}
+                {p.type === 'journal'
+                  ? 'Periódico'
+                  : p.type === 'chapter'
+                    ? 'Capítulo'
+                    : 'Congresso'}{' '}
+                · {p.scope === 'national' ? 'Nacional' : 'Internacional'} · <code>{p.id}</code>
               </small>
               <h2 style={{ fontSize: 15 }}>{p.title}</h2>
               <p style={{ margin: 0, fontSize: 12 }}>{p.venue}</p>

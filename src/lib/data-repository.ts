@@ -81,6 +81,7 @@ function readSeedStateFromMap(settings: Map<string, unknown>): SeedState {
   return {
     publicationsSeeded: Boolean(val.publicationsSeeded),
     careerSeeded: Boolean(val.careerSeeded),
+    chapterSeeded: Boolean(val.chapterSeeded),
   };
 }
 
@@ -428,15 +429,37 @@ export async function getCurriculumTimeline(): Promise<TimelineMilestone[]> {
   });
 }
 
+const STATIC_PUBS_BY_ID = new Map(PUBLICATIONS.map((p) => [p.id, p]));
+
 function mapPublicationRow(row: Record<string, unknown>): Publication {
+  const id = String(row.id);
+  const staticPub = STATIC_PUBS_BY_ID.get(id);
+  const rawType = String(row.type);
+  const type: PublicationType =
+    rawType === 'chapter'
+      ? 'chapter'
+      : rawType === 'conference'
+        ? 'conference'
+        : 'journal';
+
+  const dbRg = row.research_gate_url ? String(row.research_gate_url) : '';
+  const researchGateUrl =
+    dbRg && dbRg !== PROFILE.researchGateUrl
+      ? dbRg
+      : staticPub?.researchGateUrl ?? (dbRg || PROFILE.researchGateUrl);
+
+  const previewImageUrl = row.preview_image_url
+    ? String(row.preview_image_url)
+    : staticPub?.previewImageUrl;
+
   return {
-    id: String(row.id),
+    id,
     citeKey: String(row.cite_key),
-    type: row.type === 'conference' ? 'conference' : 'journal',
+    type,
     scope:
       row.scope === 'national' || row.scope === 'international'
         ? row.scope
-        : row.type === 'journal'
+        : type === 'journal' || type === 'chapter'
           ? 'international'
           : undefined,
     year: Number(row.year),
@@ -449,11 +472,10 @@ function mapPublicationRow(row: Record<string, unknown>): Publication {
     doi: row.doi ? String(row.doi) : undefined,
     url: String(row.url),
     openAccessUrl: row.open_access_url ? String(row.open_access_url) : undefined,
-    researchGateUrl: row.research_gate_url
-      ? String(row.research_gate_url)
-      : PROFILE.researchGateUrl,
+    researchGateUrl,
     codeUrl: row.code_url ? String(row.code_url) : undefined,
-    previewImageUrl: row.preview_image_url ? String(row.preview_image_url) : undefined,
+    previewImageUrl,
+    previewPdfUrl: staticPub?.previewPdfUrl,
     privatePdfPath: row.private_pdf_path ? String(row.private_pdf_path) : undefined,
     hasPrivatePdf: Boolean(row.private_pdf_path),
     tags: Array.isArray(row.tags) ? (row.tags as ResearchTag[]) : [],
@@ -482,9 +504,19 @@ export async function getPublications(filterType?: PublicationType): Promise<Pub
     }
 
     const dbPubs = (data as Record<string, unknown>[]).map(mapPublicationRow);
-    const combined = seedState.publicationsSeeded
+    let combined = seedState.publicationsSeeded
       ? dbPubs
       : mergeById(PUBLICATIONS, dbPubs);
+
+    // Ensure book chapters remain visible even before section 11 SQL relaxes the DB check constraint.
+    if (!seedState.chapterSeeded) {
+      const existingIds = new Set(combined.map((p) => p.id));
+      for (const p of PUBLICATIONS) {
+        if (p.type === 'chapter' && !existingIds.has(p.id)) {
+          combined = [...combined, p];
+        }
+      }
+    }
 
     combined.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
     return filterType ? combined.filter((p) => p.type === filterType) : combined;

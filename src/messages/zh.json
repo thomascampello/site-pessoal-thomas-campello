@@ -144,7 +144,9 @@
     "browseJournalsDesc": "仅看期刊论文。",
     "browseConferencesDesc": "仅看国内外会议论文。",
     "closeModal": "关闭",
-    "noPeriodResults": "所选时间段内暂无论文。"
+    "noPeriodResults": "所选时间段内暂无论文。",
+    "typeChapter": "书章",
+    "chapters": "书籍章节"
   },
   "research": {
     "eyebrow": "研究",

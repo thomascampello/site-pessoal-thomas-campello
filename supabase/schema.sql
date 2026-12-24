@@ -440,3 +440,8 @@ create policy "course_materials_storage_admin_delete"
 grant select, insert, update, delete on table public.course_materials to authenticated;
 grant all privileges on table public.course_materials to service_role;
 grant execute on function public.can_read_course_material(text) to anon, authenticated, service_role;
+
+-- 11. Suporte ao tipo 'chapter' (capitulo de livro) em public.publications
+alter table public.publications drop constraint if exists publications_type_check;
+alter table public.publications
+  add constraint publications_type_check check (type in ('journal', 'conference', 'chapter'));

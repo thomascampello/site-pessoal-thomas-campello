@@ -144,7 +144,9 @@
     "browseJournalsDesc": "مقالات الدوريات فقط.",
     "browseConferencesDesc": "المؤتمرات الوطنية والدولية.",
     "closeModal": "إغلاق",
-    "noPeriodResults": "لا توجد منشورات في الفترة المحددة."
+    "noPeriodResults": "لا توجد منشورات في الفترة المحددة.",
+    "typeChapter": "فصل",
+    "chapters": "فصول كتب"
   },
   "research": {
     "eyebrow": "البحث",

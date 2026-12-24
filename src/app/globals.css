@@ -1519,7 +1519,7 @@ body {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
   margin-bottom: 18px;
 }
@@ -1555,6 +1555,10 @@ body {
 
 .kpi-value.kpi-intl {
   color: #7c6520;
+}
+
+.kpi-value.kpi-chapter {
+  color: #6c5b7b;
 }
 
 .kpi-sub {
@@ -1640,6 +1644,7 @@ body {
 .dot-journal, .seg-journal { background: #2f5e85; }
 .dot-intl, .seg-intl { background: #b59131; }
 .dot-nat, .seg-nat { background: #6e8618; }
+.dot-chapter, .seg-chapter { background: #6c5b7b; }
 
 .bar-chart {
   display: flex;

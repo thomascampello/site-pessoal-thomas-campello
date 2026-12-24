@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AuthForm } from '@/components/AuthForm';
+import { RedeemClassCodeForm } from '@/components/RedeemClassCodeForm';
 import { getCurrentUser } from '@/lib/auth';
-import { getDictionary, isValidLocale } from '@/lib/i18n';
+import { getSiteDictionary } from '@/lib/data-repository';
+import { isValidLocale } from '@/lib/i18n';
 
 export async function generateMetadata({
   params,
@@ -12,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
-  return { title: getDictionary(locale).sidebar.login };
+  return { title: (await getSiteDictionary(locale)).sidebar.login };
 }
 
 export default async function LoginPage({
@@ -24,7 +26,7 @@ export default async function LoginPage({
 }) {
   const [{ locale }, { auth_status: authStatus }] = await Promise.all([params, searchParams]);
   if (!isValidLocale(locale)) notFound();
-  const [dict, user] = await Promise.all([getDictionary(locale), getCurrentUser()]);
+  const [dict, user] = await Promise.all([getSiteDictionary(locale), getCurrentUser()]);
 
   return (
     <section className="page">
@@ -56,6 +58,7 @@ export default async function LoginPage({
               </Link>
             )}
           </div>
+          {user.role === 'visitor' && <RedeemClassCodeForm />}
         </div>
       ) : (
         <AuthForm locale={locale} dict={dict} initialStatus={authStatus} />

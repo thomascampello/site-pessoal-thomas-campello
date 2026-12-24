@@ -2,19 +2,21 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Eye, Quote } from 'lucide-react';
+import { ExternalLink, Eye, Quote } from 'lucide-react';
 import {
   PublicationCitationModal,
   PublicationPreviewModal,
 } from '@/components/PublicationModals';
 import type { Dictionary } from '@/lib/i18n';
-import type { Locale, ProductivityMetrics, Publication } from '@/lib/types';
+import type { LiveScholarlyMetrics, Locale, Publication } from '@/lib/types';
 
 type PeriodPreset = 'all' | '3y' | '5y' | 'custom';
 
 interface PublicationsDashboardProps {
   publications: Publication[];
-  metrics: ProductivityMetrics;
+  metrics: LiveScholarlyMetrics;
+  scholarUrl?: string;
+  scopusUrl?: string;
   locale: Locale;
   dict: Dictionary;
 }
@@ -22,6 +24,8 @@ interface PublicationsDashboardProps {
 export function PublicationsDashboard({
   publications,
   metrics,
+  scholarUrl,
+  scopusUrl,
   locale,
   dict,
 }: PublicationsDashboardProps) {
@@ -166,38 +170,111 @@ export function PublicationsDashboard({
         </div>
       </div>
 
-      {/* Productivity indices strip */}
+      {/* Productivity indices cross-checked from multiple scholarly APIs */}
       <div className="indices-strip">
         <div className="indices-title">
           <strong>{dict.publications.metricsTitle}</strong>
           <span>
-            {dict.publications.metricsUpdated}: {metrics.updatedLabel}
+            {dict.publications.metricsUpdated}:{' '}
+            {new Intl.DateTimeFormat(locale === 'pt' ? 'pt-BR' : 'en-US', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+            }).format(new Date(metrics.syncedAt))}
           </span>
         </div>
-        <div className="indices-items">
-          <div>
-            <strong>{metrics.scholarCitations}</strong>
-            <span>{dict.publications.metricsCitations}</span>
+
+        <div className="indices-sources-grid">
+          <div className="source-metric-card">
+            <div className="source-card-head">
+              <a href={metrics.openAlex.url} target="_blank" rel="noreferrer">
+                OpenAlex <ExternalLink size={11} aria-hidden="true" />
+              </a>
+              <span className={`source-badge ${metrics.openAlex.status}`}>
+                {metrics.openAlex.status === 'live' ? 'API' : 'Cache'}
+              </span>
+            </div>
+            <div className="source-metric-values">
+              <div>
+                <strong>{metrics.openAlex.works}</strong>
+                <span>Works</span>
+              </div>
+              <div>
+                <strong>{metrics.openAlex.citations}</strong>
+                <span>Citations</span>
+              </div>
+              <div>
+                <strong>{metrics.openAlex.citationsSince2021}</strong>
+                <span>{dict.publications.metricsSince2021}</span>
+              </div>
+              <div>
+                <strong>{metrics.openAlex.hIndex}</strong>
+                <span>{dict.publications.metricsHIndex}</span>
+              </div>
+              <div>
+                <strong>{metrics.openAlex.i10Index}</strong>
+                <span>{dict.publications.metricsI10}</span>
+              </div>
+            </div>
           </div>
-          <div>
-            <strong>{metrics.scholarSince2021}</strong>
-            <span>{dict.publications.metricsSince2021}</span>
+
+          <div className="source-metric-card">
+            <div className="source-card-head">
+              <a href={metrics.semanticScholar.url} target="_blank" rel="noreferrer">
+                Semantic Scholar <ExternalLink size={11} aria-hidden="true" />
+              </a>
+              <span className={`source-badge ${metrics.semanticScholar.status}`}>
+                {metrics.semanticScholar.status === 'live' ? 'API' : 'Cache'}
+              </span>
+            </div>
+            <div className="source-metric-values">
+              <div>
+                <strong>{metrics.semanticScholar.works}</strong>
+                <span>Works</span>
+              </div>
+              <div>
+                <strong>{metrics.semanticScholar.citations}</strong>
+                <span>Citations</span>
+              </div>
+              <div>
+                <strong>{metrics.semanticScholar.hIndex}</strong>
+                <span>{dict.publications.metricsHIndex}</span>
+              </div>
+            </div>
           </div>
-          <div>
-            <strong>{metrics.hIndex}</strong>
-            <span>{dict.publications.metricsHIndex}</span>
-          </div>
-          <div>
-            <strong>{metrics.i10Index}</strong>
-            <span>{dict.publications.metricsI10}</span>
-          </div>
-          <div>
-            <strong>
-              {metrics.openAlexWorks} / {metrics.openAlexCitations}
-            </strong>
-            <span>{dict.publications.metricsOpenAlex}</span>
+
+          <div className="source-metric-card">
+            <div className="source-card-head">
+              <a href={metrics.orcid.url} target="_blank" rel="noreferrer">
+                ORCID <ExternalLink size={11} aria-hidden="true" />
+              </a>
+              <span className={`source-badge ${metrics.orcid.status}`}>
+                {metrics.orcid.status === 'live' ? 'API' : 'Cache'}
+              </span>
+            </div>
+            <div className="source-metric-values">
+              <div>
+                <strong>{metrics.orcid.works}</strong>
+                <span>Works</span>
+              </div>
+            </div>
           </div>
         </div>
+
+        {(scholarUrl || scopusUrl) && (
+          <div className="indices-external-links">
+            {scholarUrl && (
+              <a href={scholarUrl} target="_blank" rel="noreferrer">
+                Google Scholar <ExternalLink size={11} aria-hidden="true" />
+              </a>
+            )}
+            {scopusUrl && (
+              <a href={scopusUrl} target="_blank" rel="noreferrer">
+                Scopus <ExternalLink size={11} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Yearly stacked bar chart */}

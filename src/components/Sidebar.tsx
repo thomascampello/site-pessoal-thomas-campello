@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, ExternalLink, Globe, LogOut } from 'lucide-react';
+import { ChevronDown, ExternalLink, Globe, LogOut, User } from 'lucide-react';
 import { LOCALES, LOCALE_META } from '@/lib/i18n';
 import type { Dictionary } from '@/lib/i18n';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
@@ -22,6 +22,13 @@ const ROLE_GATED_ITEMS: { id: 'materials' | 'adminPanel'; allowedRoles: UserRole
   { id: 'materials', allowedRoles: ['student', 'admin'], path: '/materiais' },
   { id: 'adminPanel', allowedRoles: ['admin'], path: '/admin' },
 ];
+
+function getUserInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'U';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export function Sidebar({ locale, dict, user, onNavigate }: SidebarProps) {
   const pathname = usePathname();
@@ -100,39 +107,50 @@ export function Sidebar({ locale, dict, user, onNavigate }: SidebarProps) {
   }
 
   const isHome = pathname === `/${locale}` || pathname === `/${locale}/`;
+  const profileEyebrow = dict.sidebar.profileLabel.replace(/\s*[:：]\s*$/, '');
 
   return (
     <aside className="sidebar" id="sidebar" aria-label={dict.sidebar.profileLabel}>
       <div className="sidebar-header">
-        <span className="sidebar-profile-label">{dict.sidebar.profileLabel}</span>
-        <div className="sidebar-status">
-          <span
-            className={`role-pill role-${currentRole}`}
-            title={user ? user.name : roleLabelMap[currentRole]}
-          >
-            {user ? user.name : roleLabelMap[currentRole]}
-          </span>
-          {user ? (
-            <button
-              type="button"
-              className="sidebar-signout-btn"
-              onClick={handleSignOut}
-              title={user.email}
-            >
-              <LogOut size={12} aria-hidden="true" />
-              <span>{dict.sidebar.signOut}</span>
-            </button>
-          ) : (
-            <Link
-              href={`/${locale}/login`}
-              className="sidebar-login-link"
-              onClick={handleTopLinkClick}
-            >
-              {dict.sidebar.signIn}
-            </Link>
-          )}
+        <div className={`sidebar-account-card role-${currentRole}`}>
+          <div className={`sidebar-avatar role-${currentRole}`} aria-hidden="true">
+            {user ? getUserInitials(user.name) : <User size={15} />}
+          </div>
+          <div className="sidebar-account-info">
+            {user ? (
+              <span className="sidebar-account-name" title={user.name}>
+                {user.name}
+              </span>
+            ) : (
+              <span className="sidebar-account-eyebrow">{profileEyebrow}</span>
+            )}
+            <div className="sidebar-account-meta">
+              <span className={`sidebar-role-badge role-${currentRole}`}>
+                <span className="sidebar-role-dot" aria-hidden="true" />
+                <span>{roleLabelMap[currentRole]}</span>
+              </span>
+              {user ? (
+                <button
+                  type="button"
+                  className="sidebar-signout-btn"
+                  onClick={handleSignOut}
+                  title={user.email}
+                >
+                  <LogOut size={11} aria-hidden="true" />
+                  <span>{dict.sidebar.signOut}</span>
+                </button>
+              ) : (
+                <Link
+                  href={`/${locale}/login`}
+                  className="sidebar-login-link"
+                  onClick={handleTopLinkClick}
+                >
+                  {dict.sidebar.signIn}
+                </Link>
+              )}
+            </div>
+          </div>
         </div>
-        {user && <span className="sidebar-user-name">{roleLabelMap[currentRole]}</span>}
       </div>
 
       <nav className="sidebar-nav" aria-label={dict.sidebar.home}>

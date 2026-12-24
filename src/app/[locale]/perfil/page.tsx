@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getProfileData } from '@/lib/data-repository';
-import { getDictionary, isValidLocale, pickText } from '@/lib/i18n';
+import { getLiveScholarlyMetrics, getProfileData, getSiteDictionary } from '@/lib/data-repository';
+import { isValidLocale, pickText } from '@/lib/i18n';
 
 export async function generateMetadata({
   params,
@@ -10,7 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
-  return { title: getDictionary(locale).sidebar.profile };
+  return { title: (await getSiteDictionary(locale)).sidebar.profile };
 }
 
 export default async function PerfilPage({
@@ -20,8 +20,11 @@ export default async function PerfilPage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
-  const profile = await getProfileData();
+  const [dict, profile, metrics] = await Promise.all([
+    getSiteDictionary(locale),
+    getProfileData(),
+    getLiveScholarlyMetrics(),
+  ]);
 
   return (
     <section className="page">
@@ -51,7 +54,12 @@ export default async function PerfilPage({
           </a>
         ))}
       </div>
-      <p className="metrics-note">{dict.profile.metricsNote}</p>
+      <p className="metrics-note">
+        OpenAlex: {metrics.openAlex.works} obras · {metrics.openAlex.citations} citações · h ={' '}
+        {metrics.openAlex.hIndex} | Semantic Scholar: {metrics.semanticScholar.works} obras ·{' '}
+        {metrics.semanticScholar.citations} citações · h = {metrics.semanticScholar.hIndex} | ORCID:{' '}
+        {metrics.orcid.works} obras
+      </p>
     </section>
   );
 }

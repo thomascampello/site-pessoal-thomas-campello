@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PublicationsExplorer } from '@/components/PublicationsExplorer';
-import { getProfileData, getPublications } from '@/lib/data-repository';
-import { getDictionary, isValidLocale } from '@/lib/i18n';
+import { getProfileData, getPublications, getSiteDictionary } from '@/lib/data-repository';
+import { isValidLocale } from '@/lib/i18n';
 
 export async function generateMetadata({
   params,
@@ -12,7 +12,7 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
   return {
-    title: getDictionary(locale).sidebar.allPublications,
+    title: (await getSiteDictionary(locale)).sidebar.allPublications,
     other: {
       citation_author: 'Thomas Moreira Campello',
     },
@@ -26,8 +26,8 @@ export default async function TodasPublicacoesPage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
-  const [publications, profile] = await Promise.all([
+  const [dict, publications, profile] = await Promise.all([
+    getSiteDictionary(locale),
     getPublications(),
     getProfileData(),
   ]);

@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { AiTranslationBanner } from '@/components/AiTranslationBanner';
 import { SiteShell } from '@/components/SiteShell';
 import { getCurrentUser } from '@/lib/auth';
-import { getDictionary, isValidLocale } from '@/lib/i18n';
+import { getSiteDictionary } from '@/lib/data-repository';
+import { isValidLocale } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
-  const dict = getDictionary(locale);
+  const dict = await getSiteDictionary(locale);
   return {
     title: {
       default: dict.site.title,
@@ -38,7 +39,7 @@ export default async function LocaleLayout({
   if (!isValidLocale(locale)) {
     notFound();
   }
-  const [dict, user] = await Promise.all([getDictionary(locale), getCurrentUser()]);
+  const [dict, user] = await Promise.all([getSiteDictionary(locale), getCurrentUser()]);
 
   return (
     <SiteShell

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getCareerData, getCurriculumTimeline } from '@/lib/data-repository';
-import { getDictionary, isValidLocale, pickText } from '@/lib/i18n';
+import { getCareerData, getCurriculumTimeline, getProfileData, getSiteDictionary } from '@/lib/data-repository';
+import { isValidLocale, pickText } from '@/lib/i18n';
 
 export async function generateMetadata({
   params,
@@ -11,7 +11,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
-  return { title: getDictionary(locale).sidebar.curriculum };
+  return { title: (await getSiteDictionary(locale)).sidebar.curriculum };
 }
 
 export default async function CurriculoOverviewPage({
@@ -21,8 +21,15 @@ export default async function CurriculoOverviewPage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
-  const [career, timeline] = await Promise.all([getCareerData(), getCurriculumTimeline()]);
+  const [dict, career, timeline, profile] = await Promise.all([
+    getSiteDictionary(locale),
+    getCareerData(),
+    getCurriculumTimeline(),
+    getProfileData(),
+  ]);
+  const lattesUrl =
+    profile.academicProfiles.find((p) => p.id === 'lattes')?.url ??
+    'https://lattes.cnpq.br/4506049431058805';
 
   const categoryLabel = {
     education: dict.curriculumOverview.categoryEducation,
@@ -68,7 +75,7 @@ export default async function CurriculoOverviewPage({
           {dict.sidebar.experience}
           <span>{dict.curriculumOverview.cardExperienceDesc} →</span>
         </Link>
-        <a href="https://lattes.cnpq.br/4506049431058805" target="_blank" rel="noreferrer">
+        <a href={lattesUrl} target="_blank" rel="noreferrer">
           {dict.sidebar.lattes}
           <span>{dict.curriculumOverview.cardLattesDesc} ↗</span>
         </a>

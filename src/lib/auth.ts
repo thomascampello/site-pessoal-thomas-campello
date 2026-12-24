@@ -12,11 +12,15 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     } = await supabase.auth.getUser();
     if (authError || !user) return null;
 
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('full_name, role, email')
       .eq('id', user.id)
       .maybeSingle();
+
+    if (profileError) {
+      console.error('[auth] failed to read profile:', profileError.code, profileError.message);
+    }
 
     const role: UserRole =
       profile?.role === 'admin' ||
@@ -52,11 +56,14 @@ export async function requireAdminApi() {
   if (error || !user) {
     return { error: 'Unauthorized', status: 401 as const, supabase: null, user: null };
   }
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('role')
     .eq('id', user.id)
     .maybeSingle();
+  if (profileError) {
+    console.error('[auth] failed to read profile:', profileError.code, profileError.message);
+  }
   if (profile?.role !== 'admin') {
     return { error: 'Forbidden', status: 403 as const, supabase: null, user: null };
   }

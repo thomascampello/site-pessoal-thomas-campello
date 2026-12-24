@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PublicationsDashboard } from '@/components/PublicationsDashboard';
-import { getProfileData, getPublications } from '@/lib/data-repository';
-import { getDictionary, isValidLocale } from '@/lib/i18n';
+import {
+  getLiveScholarlyMetrics,
+  getProfileData,
+  getPublications,
+  getSiteDictionary,
+} from '@/lib/data-repository';
+import { isValidLocale } from '@/lib/i18n';
 
 export async function generateMetadata({
   params,
@@ -12,7 +17,7 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
   return {
-    title: getDictionary(locale).sidebar.publications,
+    title: (await getSiteDictionary(locale)).sidebar.publications,
     other: {
       citation_author: 'Thomas Moreira Campello',
     },
@@ -26,8 +31,15 @@ export default async function PublicacoesDashboardPage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
-  const [publications, profile] = await Promise.all([getPublications(), getProfileData()]);
+  const [dict, publications, profile, metrics] = await Promise.all([
+    getSiteDictionary(locale),
+    getPublications(),
+    getProfileData(),
+    getLiveScholarlyMetrics(),
+  ]);
+
+  const scholarUrl = profile.academicProfiles.find((p) => p.id === 'scholar')?.url;
+  const scopusUrl = profile.academicProfiles.find((p) => p.id === 'scopus')?.url;
 
   return (
     <section className="page">
@@ -38,7 +50,9 @@ export default async function PublicacoesDashboardPage({
 
       <PublicationsDashboard
         publications={publications}
-        metrics={profile.productivityMetrics}
+        metrics={metrics}
+        scholarUrl={scholarUrl}
+        scopusUrl={scopusUrl}
         locale={locale}
         dict={dict}
       />

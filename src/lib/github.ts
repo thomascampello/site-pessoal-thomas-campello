@@ -16,10 +16,19 @@ interface RawGitHubRepo {
 
 const FEATURED_BY_NAME = new Map(FEATURED_GITHUB_REPOS.map((repo) => [repo.name, repo]));
 
-export async function getGitHubRepos(): Promise<GitHubReposResult> {
+function makeRepoLocalized(text: string) {
+  return { pt: text, en: text, zh: text, hi: text, es: text, ar: text, fr: text };
+}
+
+export async function getGitHubRepos(username = 'thomascampello'): Promise<GitHubReposResult> {
+  const safeUser = /^[a-zA-Z0-9-]+$/.test(username.trim())
+    ? username.trim()
+    : 'thomascampello';
+  const isDefaultUser = safeUser.toLowerCase() === 'thomascampello';
+
   try {
     const response = await fetch(
-      'https://api.github.com/users/thomascampello/repos?sort=updated&per_page=20',
+      `https://api.github.com/users/${encodeURIComponent(safeUser)}/repos?sort=updated&per_page=20`,
       {
         headers: {
           Accept: 'application/vnd.github+json',
@@ -35,27 +44,45 @@ export async function getGitHubRepos(): Promise<GitHubReposResult> {
     }
 
     const rawRepos = (await response.json()) as RawGitHubRepo[];
-    const featuredNames = FEATURED_GITHUB_REPOS.map((r) => r.name);
     const merged: GitHubRepoItem[] = [];
 
-    for (const name of featuredNames) {
-      const live = rawRepos.find((r) => r.name === name && !r.fork && !r.archived);
-      const fallback = FEATURED_BY_NAME.get(name)!;
-      if (live) {
+    if (isDefaultUser) {
+      const featuredNames = FEATURED_GITHUB_REPOS.map((r) => r.name);
+      for (const name of featuredNames) {
+        const live = rawRepos.find((r) => r.name === name && !r.fork && !r.archived);
+        const fallback = FEATURED_BY_NAME.get(name)!;
+        if (live) {
+          merged.push({
+            name: live.name,
+            description: live.description ?? fallback.description,
+            localizedDescription: fallback.localizedDescription,
+            language: live.language ?? fallback.language,
+            stars: live.stargazers_count,
+            forks: live.forks_count,
+            url: live.html_url,
+            homepage: live.homepage || fallback.homepage,
+            pushedAt: live.pushed_at,
+            tags: fallback.tags,
+          });
+        } else {
+          merged.push(fallback);
+        }
+      }
+    } else {
+      for (const live of rawRepos.filter((r) => !r.fork && !r.archived).slice(0, 12)) {
+        const desc = live.description || live.name;
         merged.push({
           name: live.name,
-          description: live.description ?? fallback.description,
-          localizedDescription: fallback.localizedDescription,
-          language: live.language ?? fallback.language,
+          description: live.description,
+          localizedDescription: makeRepoLocalized(desc),
+          language: live.language,
           stars: live.stargazers_count,
           forks: live.forks_count,
           url: live.html_url,
-          homepage: live.homepage || fallback.homepage,
+          homepage: live.homepage,
           pushedAt: live.pushed_at,
-          tags: fallback.tags,
+          tags: [],
         });
-      } else {
-        merged.push(fallback);
       }
     }
 
@@ -66,7 +93,7 @@ export async function getGitHubRepos(): Promise<GitHubReposResult> {
     };
   } catch {
     return {
-      repos: FEATURED_GITHUB_REPOS,
+      repos: isDefaultUser ? FEATURED_GITHUB_REPOS : [],
       source: 'fallback',
       fetchedAt: new Date().toISOString(),
     };

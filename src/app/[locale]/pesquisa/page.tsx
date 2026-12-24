@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getProjectsData, getPublications, getResearchLines } from '@/lib/data-repository';
-import { getDictionary, isValidLocale, pickText } from '@/lib/i18n';
+import {
+  getProjectsData,
+  getPublications,
+  getResearchLines,
+  getSiteDictionary,
+} from '@/lib/data-repository';
+import { isValidLocale, pickText } from '@/lib/i18n';
 
 export async function generateMetadata({
   params,
@@ -11,7 +16,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
-  return { title: getDictionary(locale).sidebar.research };
+  return { title: (await getSiteDictionary(locale)).sidebar.research };
 }
 
 export default async function PesquisaPage({
@@ -21,8 +26,8 @@ export default async function PesquisaPage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
-  const [lines, publications, projects] = await Promise.all([
+  const [dict, lines, publications, projects] = await Promise.all([
+    getSiteDictionary(locale),
     getResearchLines(),
     getPublications(),
     getProjectsData(),

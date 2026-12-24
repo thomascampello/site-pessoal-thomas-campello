@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getProfileData } from '@/lib/data-repository';
-import { getDictionary, isValidLocale } from '@/lib/i18n';
+import { getProfileData, getSiteDictionary } from '@/lib/data-repository';
+import { isValidLocale } from '@/lib/i18n';
 
 export async function generateMetadata({
   params,
@@ -10,7 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
-  return { title: getDictionary(locale).sidebar.contact };
+  return { title: (await getSiteDictionary(locale)).sidebar.contact };
 }
 
 export default async function ContatoPage({
@@ -20,8 +20,7 @@ export default async function ContatoPage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
-  const profile = await getProfileData();
+  const [dict, profile] = await Promise.all([getSiteDictionary(locale), getProfileData()]);
 
   return (
     <section className="page">

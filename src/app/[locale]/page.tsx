@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getHomeHighlights, getProfileData } from '@/lib/data-repository';
-import { getDictionary, isValidLocale, pickText } from '@/lib/i18n';
+import { getHomeHighlights, getProfileData, getSiteDictionary } from '@/lib/data-repository';
+import { isValidLocale, pickText } from '@/lib/i18n';
 
 export default async function HomePage({
   params,
@@ -10,8 +10,14 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
-  const [profile, highlights] = await Promise.all([getProfileData(), getHomeHighlights()]);
+  const [dict, profile, highlights] = await Promise.all([
+    getSiteDictionary(locale),
+    getProfileData(),
+    getHomeHighlights(),
+  ]);
+  const scholarUrl =
+    profile.academicProfiles.find((p) => p.id === 'scholar')?.url ??
+    'https://scholar.google.com/citations?user=KZRdAxwAAAAJ&hl=pt-BR';
 
   return (
     <section className="page page-home">
@@ -32,11 +38,7 @@ export default async function HomePage({
           <Link href={`/${locale}/perfil`}>
             {dict.home.ctaProfile} <span>↗</span>
           </Link>
-          <a
-            href="https://scholar.google.com/citations?user=KZRdAxwAAAAJ&hl=pt-BR"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href={scholarUrl} target="_blank" rel="noreferrer">
             {dict.home.ctaScholar} <span>↗</span>
           </a>
         </div>
@@ -50,7 +52,9 @@ export default async function HomePage({
           </span>
           <span>
             <strong>{dict.home.currentCourseLabel}:</strong>{' '}
-            <Link href={`/${locale}/curriculo/experiencia`}>{dict.home.currentCourseText}</Link>
+            <Link href={`/${locale}/curriculo/experiencia`}>
+              {highlights.currentCourseCode} · COPPE/UFRJ
+            </Link>
           </span>
         </div>
 

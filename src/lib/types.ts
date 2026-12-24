@@ -12,7 +12,7 @@ export interface AuthUser {
   courses?: string[];
 }
 
-export type ResearchTag = 'emt' | 'fdne' | 'scicomp' | 'pq' | 'hvdc';
+export type ResearchTag = string;
 
 export type PublicationType = 'journal' | 'conference';
 
@@ -137,14 +137,88 @@ export interface ResearchLine {
   description: LocalizedText;
 }
 
+export interface ProfileLink {
+  id: string;
+  label: string;
+  sublabel?: LocalizedText;
+  url: string;
+}
+
+export interface ScholarlySourceIds {
+  openAlexId: string;
+  semanticScholarId: string;
+  orcidId: string;
+}
+
+export interface LiveScholarlyMetrics {
+  syncedAt: string;
+  openAlex: {
+    status: 'live' | 'fallback';
+    id: string;
+    url: string;
+    works: number;
+    citations: number;
+    citationsSince2021: number;
+    hIndex: number;
+    i10Index: number;
+  };
+  semanticScholar: {
+    status: 'live' | 'fallback';
+    id: string;
+    url: string;
+    works: number;
+    citations: number;
+    hIndex: number;
+  };
+  orcid: {
+    status: 'live' | 'fallback';
+    id: string;
+    url: string;
+    works: number;
+  };
+}
+
+export interface SiteCopyOverrides {
+  pt: Record<string, string>;
+  en: Record<string, string>;
+}
+
+export interface CareerAdminItem {
+  id: string;
+  section: CareerSection;
+  period: string;
+  badge: LocalizedText;
+  title: LocalizedText;
+  institution: LocalizedText;
+  description: LocalizedText;
+  details?: LocalizedText[];
+  url?: string;
+  sortOrder: number;
+}
+
 export interface CourseRecord {
   id: string;
   code: string;
   term: string;
   title: string;
   join_code: string;
+  description?: string | null;
+  announcements?: string | null;
   active: boolean;
   expires_at: string | null;
+  created_at: string;
+}
+
+export interface CourseMaterialRecord {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string | null;
+  kind: 'file' | 'link' | 'note';
+  external_url: string | null;
+  file_path: string | null;
+  file_name: string | null;
+  sort_order: number;
   created_at: string;
 }
 

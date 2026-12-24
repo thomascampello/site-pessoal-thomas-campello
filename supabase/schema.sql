@@ -57,6 +57,22 @@ as $$
   );
 $$;
 
+-- Helper para verificar acesso a PDFs privados sem expor public.profiles a anon em politicas de Storage
+create or replace function public.has_paper_access()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.profiles
+    where id = auth.uid()
+      and role in ('student', 'collaborator', 'admin')
+  );
+$$;
+
 -- 2. Configuracoes gerais do site (bio, metricas Scholar/OpenAlex, e-mail etc.)
 create table if not exists public.site_settings (
   key text primary key,
@@ -296,11 +312,7 @@ create policy "private_papers_role_read"
   on storage.objects for select
   using (
     bucket_id = 'private-papers'
-    and exists (
-      select 1 from public.profiles
-      where id = auth.uid()
-        and role in ('student', 'collaborator', 'admin')
-    )
+    and public.has_paper_access()
   );
 
 drop policy if exists "private_papers_admin_write" on storage.objects;
@@ -312,3 +324,119 @@ drop policy if exists "private_papers_admin_delete" on storage.objects;
 create policy "private_papers_admin_delete"
   on storage.objects for delete
   using (bucket_id = 'private-papers' and public.is_admin());
+
+-- 9. Permissoes SQL explicitas (necessario em projetos Supabase sem grants automaticos em public)
+grant usage on schema public to anon, authenticated, service_role;
+
+grant select on table public.site_settings, public.publications, public.career_items to anon;
+
+grant select, update on table public.profiles to authenticated;
+grant select, insert, update, delete on table
+  public.site_settings,
+  public.publications,
+  public.career_items,
+  public.courses,
+  public.course_enrollments
+to authenticated;
+
+grant all privileges on table
+  public.profiles,
+  public.site_settings,
+  public.publications,
+  public.career_items,
+  public.courses,
+  public.course_enrollments
+to service_role;
+
+grant execute on function public.is_admin(), public.has_paper_access() to anon, authenticated, service_role;
+grant execute on function public.redeem_class_code(text) to authenticated, service_role;
+
+-- 10. Descricoes/avisos de turmas e materiais de aula (arquivos privados, links e avisos)
+alter table public.courses add column if not exists description text;
+alter table public.courses add column if not exists announcements text;
+
+create table if not exists public.course_materials (
+  id uuid primary key default gen_random_uuid(),
+  course_id uuid not null references public.courses(id) on delete cascade,
+  title text not null,
+  description text,
+  kind text not null default 'file' check (kind in ('file', 'link', 'note')),
+  external_url text,
+  file_path text,
+  file_name text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table public.course_materials enable row level security;
+
+drop policy if exists "course_materials_admin_all" on public.course_materials;
+create policy "course_materials_admin_all"
+  on public.course_materials for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "course_materials_enrolled_read" on public.course_materials;
+create policy "course_materials_enrolled_read"
+  on public.course_materials for select
+  using (
+    exists (
+      select 1 from public.course_enrollments ce
+      where ce.course_id = course_materials.course_id and ce.user_id = auth.uid()
+    )
+  );
+
+insert into storage.buckets (id, name, public)
+values ('course-materials', 'course-materials', false)
+on conflict (id) do nothing;
+
+create or replace function public.can_read_course_material(p_object_name text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  v_course_id uuid;
+begin
+  if public.is_admin() then
+    return true;
+  end if;
+
+  begin
+    v_course_id := split_part(p_object_name, '/', 1)::uuid;
+  exception when invalid_text_representation then
+    return false;
+  end;
+
+  return exists (
+    select 1
+    from public.course_enrollments ce
+    where ce.course_id = v_course_id
+      and ce.user_id = auth.uid()
+  );
+end;
+$$;
+
+drop policy if exists "course_materials_storage_read" on storage.objects;
+create policy "course_materials_storage_read"
+  on storage.objects for select
+  using (
+    bucket_id = 'course-materials'
+    and public.can_read_course_material(name)
+  );
+
+drop policy if exists "course_materials_storage_admin_write" on storage.objects;
+create policy "course_materials_storage_admin_write"
+  on storage.objects for insert
+  with check (bucket_id = 'course-materials' and public.is_admin());
+
+drop policy if exists "course_materials_storage_admin_delete" on storage.objects;
+create policy "course_materials_storage_admin_delete"
+  on storage.objects for delete
+  using (bucket_id = 'course-materials' and public.is_admin());
+
+grant select, insert, update, delete on table public.course_materials to authenticated;
+grant all privileges on table public.course_materials to service_role;
+grant execute on function public.can_read_course_material(text) to anon, authenticated, service_role;

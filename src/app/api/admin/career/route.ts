@@ -1,11 +1,20 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { requireAdminApi } from '@/lib/auth';
+import { ensureCareerSeeded } from '@/lib/seed-helpers';
 
 export async function POST(req: Request) {
   const gate = await requireAdminApi();
   if (!gate.supabase) {
     return NextResponse.json({ error: gate.error }, { status: gate.status });
+  }
+  try {
+    await ensureCareerSeeded(gate.supabase);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to initialize career items' },
+      { status: 500 }
+    );
   }
   const body = await req.json();
   const { error } = await gate.supabase.from('career_items').upsert(body);
@@ -25,6 +34,14 @@ export async function DELETE(req: Request) {
   const id = searchParams.get('id');
   if (!id) {
     return NextResponse.json({ error: 'Missing id' }, { status: 400 });
+  }
+  try {
+    await ensureCareerSeeded(gate.supabase);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to initialize career items' },
+      { status: 500 }
+    );
   }
   const { error } = await gate.supabase.from('career_items').delete().eq('id', id);
   if (error) {

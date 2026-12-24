@@ -20,7 +20,7 @@ interface PublicationsExplorerProps {
   showTypeButtons?: boolean;
 }
 
-const ALL_TAGS: ResearchTag[] = ['emt', 'fdne', 'scicomp', 'pq', 'hvdc'];
+const DEFAULT_TAGS = ['emt', 'fdne', 'scicomp', 'pq', 'hvdc'];
 
 export function PublicationsExplorer({
   publications,
@@ -35,6 +35,15 @@ export function PublicationsExplorer({
   const [selectedTag, setSelectedTag] = useState<string>('all');
   const [previewPub, setPreviewPub] = useState<Publication | null>(null);
   const [citePub, setCitePub] = useState<Publication | null>(null);
+
+  const tagLabels = dict.tags as Record<string, string>;
+  const availableTags = useMemo(() => {
+    const set = new Set<string>(DEFAULT_TAGS);
+    for (const p of publications) {
+      for (const t of p.tags) set.add(t);
+    }
+    return [...set];
+  }, [publications]);
 
   const years = useMemo(() => {
     const unique = new Set(publications.map((p) => p.year));
@@ -130,9 +139,9 @@ export function PublicationsExplorer({
             aria-label={dict.publications.allTopics}
           >
             <option value="all">{dict.publications.allTopics}</option>
-            {ALL_TAGS.map((tag) => (
+            {availableTags.map((tag) => (
               <option key={tag} value={tag}>
-                {dict.tags[tag]}
+                {tagLabels[tag] ?? tag}
               </option>
             ))}
           </select>
@@ -182,7 +191,7 @@ export function PublicationsExplorer({
                 <div className="pub-tags">
                   {pub.tags.map((tag) => (
                     <span key={tag} className="tag-badge">
-                      {dict.tags[tag]}
+                      {tagLabels[tag] ?? tag}
                     </span>
                   ))}
                 </div>

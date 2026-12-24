@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getCareerData } from '@/lib/data-repository';
-import { getDictionary, isValidLocale, pickText } from '@/lib/i18n';
+import { getCareerData, getSiteDictionary } from '@/lib/data-repository';
+import { isValidLocale, pickText } from '@/lib/i18n';
 
 export async function generateMetadata({
   params,
@@ -10,7 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
-  return { title: getDictionary(locale).sidebar.experience };
+  return { title: (await getSiteDictionary(locale)).sidebar.experience };
 }
 
 export default async function ExperienciaPage({
@@ -20,8 +20,10 @@ export default async function ExperienciaPage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
-  const { experience, leadership } = await getCareerData();
+  const [dict, { experience, leadership }] = await Promise.all([
+    getSiteDictionary(locale),
+    getCareerData(),
+  ]);
 
   return (
     <section className="page">

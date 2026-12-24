@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ExternalLink, GitFork, Star } from 'lucide-react';
-import { getProjectsData } from '@/lib/data-repository';
-import { LOCALE_META, getDictionary, isValidLocale, pickText } from '@/lib/i18n';
-
-export const revalidate = 3600;
+import { getProjectsData, getSiteDictionary } from '@/lib/data-repository';
+import { LOCALE_META, isValidLocale, pickText } from '@/lib/i18n';
 
 export async function generateMetadata({
   params,
@@ -13,7 +11,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
-  return { title: getDictionary(locale).sidebar.projects };
+  return { title: (await getSiteDictionary(locale)).sidebar.projects };
 }
 
 const LANG_COLORS: Record<string, string> = {
@@ -30,8 +28,10 @@ export default async function ProjetosPage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
-  const { github, initiatives } = await getProjectsData();
+  const [dict, { github, initiatives }] = await Promise.all([
+    getSiteDictionary(locale),
+    getProjectsData(),
+  ]);
 
   const dateFmt = new Intl.DateTimeFormat(LOCALE_META[locale].htmlLang, {
     year: 'numeric',
